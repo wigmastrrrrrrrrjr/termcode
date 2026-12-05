@@ -1,0 +1,61 @@
+/*
+ * termcode — Paper
+ * A soft light theme for bright rooms.
+ */
+:root {
+  --theme-name: Paper;
+  --theme-type: light;
+
+  --bg: #f7f4ee;
+  --bg-deep: #efebe3;
+  --bg-panel: #f2eee6;
+  --bg-elevated: #fffdf8;
+  --bg-hover: #e9e4da;
+  --bg-active: #e2ded3;
+  --bg-line: #efeae0;
+  --border: #ddd6c9;
+  --border-strong: #c4bbaa;
+
+  --fg: #30353d;
+  --fg-muted: #6f7783;
+  --fg-faint: #9aa1ab;
+
+  --accent: #0f766e;
+  --accent-strong: #0b5f59;
+  --accent-dim: #cfe6e2;
+  --blue: #2f6f9f;
+  --purple: #7c5cbf;
+  --green: #4f7c2f;
+  --yellow: #8a6d1f;
+  --orange: #b35c1e;
+  --red: #b03a48;
+  --cyan: #0e7490;
+
+  --selection: #cfe3f7;
+  --cursor: #0f766e;
+  --find: #fff1b8;
+  --find-current: #ffe08a;
+
+  --syn-comment: #8a929c;
+  --syn-keyword: #7c5cbf;
+  --syn-string: #4f7c2f;
+  --syn-number: #b35c1e;
+  --syn-function: #2f6f9f;
+  --syn-type: #8a6d1f;
+  --syn-variable: #30353d;
+  --syn-constant: #b35c1e;
+  --syn-operator: #0e7490;
+  --syn-punctuation: #7a828c;
+  --syn-property: #0f766e;
+  --syn-tag: #b03a48;
+  --syn-attribute: #8a6d1f;
+  --syn-regex: #0e7490;
+  --syn-escape: #0f766e;
+  --syn-invalid: #b03a48;
+  --syn-heading: #0f766e;
+  --syn-link: #2f6f9f;
+  --syn-inserted: #4f7c2f;
+  --syn-deleted: #b03a48;
+  --syn-raw: #4f7c2f;
+  --syn-key: #2f6f9f;
+}

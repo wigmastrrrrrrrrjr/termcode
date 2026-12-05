@@ -1,0 +1,61 @@
+/*
+ * termcode — Ember
+ * A warm, low-light theme for late nights.
+ */
+:root {
+  --theme-name: Ember;
+  --theme-type: dark;
+
+  --bg: #14110e;
+  --bg-deep: #0e0c09;
+  --bg-panel: #17130f;
+  --bg-elevated: #201a15;
+  --bg-hover: #2a211a;
+  --bg-active: #34281d;
+  --bg-line: #1b1611;
+  --border: #2e251d;
+  --border-strong: #463526;
+
+  --fg: #eadfd2;
+  --fg-muted: #a8957f;
+  --fg-faint: #6e5f4f;
+
+  --accent: #ffb86b;
+  --accent-strong: #ffd7a3;
+  --accent-dim: #4a3523;
+  --blue: #8fb8de;
+  --purple: #c9a0dc;
+  --green: #b8c98a;
+  --yellow: #e8c07d;
+  --orange: #ff9e64;
+  --red: #e06c75;
+  --cyan: #8ecfc9;
+
+  --selection: #3c2c20;
+  --cursor: #ffd7a3;
+  --find: #4a3a22;
+  --find-current: #6a532c;
+
+  --syn-comment: #7d6a58;
+  --syn-keyword: #c9a0dc;
+  --syn-string: #b8c98a;
+  --syn-number: #ffb86b;
+  --syn-function: #8fb8de;
+  --syn-type: #e8c07d;
+  --syn-variable: #eadfd2;
+  --syn-constant: #ffb86b;
+  --syn-operator: #8ecfc9;
+  --syn-punctuation: #8a7662;
+  --syn-property: #b8c98a;
+  --syn-tag: #e06c75;
+  --syn-attribute: #e8c07d;
+  --syn-regex: #d6e3b3;
+  --syn-escape: #8ecfc9;
+  --syn-invalid: #e06c75;
+  --syn-heading: #ffb86b;
+  --syn-link: #8fb8de;
+  --syn-inserted: #b8c98a;
+  --syn-deleted: #e06c75;
+  --syn-raw: #b8c98a;
+  --syn-key: #8fb8de;
+}

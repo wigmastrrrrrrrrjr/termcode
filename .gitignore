@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+*.log
+/tmp/
+server/worker/node_modules/
+server/worker/.wrangler/
+.wrangler/
+.termcode/appdata/core/update_files/data/tmp/
+bun.lockb
+demo/bigfile.ts

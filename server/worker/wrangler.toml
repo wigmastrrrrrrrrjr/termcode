@@ -1,0 +1,7 @@
+name = "termcode-updates"
+main = "src/index.ts"
+compatibility_date = "2026-03-01"
+
+# Set this secret with:
+#   wrangler secret put UPSTASH_BLOB_READ_WRITE_TOKEN
+# The worker only reads update files from Upstash Blob (no public upload endpoint).

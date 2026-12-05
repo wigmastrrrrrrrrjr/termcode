@@ -1,0 +1,67 @@
+/*
+ * termcode — Midnight
+ * The default theme. Every colour in the editor comes from these variables.
+ * Add your own file here to make termcode feel like home.
+ */
+:root {
+  --theme-name: Midnight;
+  --theme-type: dark;
+
+  /* surfaces */
+  --bg: #0a0e17;
+  --bg-deep: #070a11;
+  --bg-panel: #0c111b;
+  --bg-elevated: #111827;
+  --bg-hover: #151f2e;
+  --bg-active: #18283c;
+  --bg-line: #0f1622;
+  --border: #1b2637;
+  --border-strong: #2b3b55;
+
+  /* text */
+  --fg: #c7d2e3;
+  --fg-muted: #7d8ca3;
+  --fg-faint: #4f5d73;
+
+  /* accents */
+  --accent: #7dd3b0;
+  --accent-strong: #a7f3d0;
+  --accent-dim: #24483f;
+  --blue: #7aa2f7;
+  --purple: #bb9af7;
+  --green: #9ece6a;
+  --yellow: #e0c080;
+  --orange: #ff9e64;
+  --red: #f7768e;
+  --cyan: #7dcfff;
+
+  /* editor */
+  --selection: #213b5e;
+  --cursor: #a7f3d0;
+  --find: #3a321f;
+  --find-current: #5c4a22;
+
+  /* syntax */
+  --syn-comment: #5c6b82;
+  --syn-keyword: #bb9af7;
+  --syn-string: #9ece6a;
+  --syn-number: #ff9e64;
+  --syn-function: #7aa2f7;
+  --syn-type: #e0c080;
+  --syn-variable: #c7d2e3;
+  --syn-constant: #ff9e64;
+  --syn-operator: #89ddff;
+  --syn-punctuation: #6f7f96;
+  --syn-property: #7dd3b0;
+  --syn-tag: #f7768e;
+  --syn-attribute: #e0c080;
+  --syn-regex: #b4f9c8;
+  --syn-escape: #89ddff;
+  --syn-invalid: #ff5370;
+  --syn-heading: #7dd3b0;
+  --syn-link: #7aa2f7;
+  --syn-inserted: #9ece6a;
+  --syn-deleted: #f7768e;
+  --syn-raw: #9ece6a;
+  --syn-key: #7aa2f7;
+}

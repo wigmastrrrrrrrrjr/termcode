@@ -1,0 +1,39 @@
+/*
+ * project aurora — every colour below is a CSS custom property.
+ * termcode reads this file at startup, so edits here restyle the app.
+ */
+:root {
+  --theme-name: Aurora;
+  --theme-type: dark;
+
+  --bg: #0b1020;
+  --bg-deep: #080c18;
+  --bg-panel: #0e1426;
+  --bg-elevated: #16203a;
+  --bg-hover: #1b2946;
+  --bg-active: #22365c;
+  --bg-line: #111a30;
+  --border: #1e2b47;
+  --border-strong: #31456e;
+
+  --fg: #d7e2f7;
+  --fg-muted: #8a9ab8;
+  --fg-faint: #5a6a89;
+
+  --accent: #8bd5ff;
+  --accent-strong: #c4ecff;
+  --accent-dim: #1c4a63;
+
+  --blue: #82aaff;
+  --purple: #c3a6ff;
+  --green: #a6e3a1;
+  --yellow: #f9e2af;
+  --orange: #fab387;
+  --red: #f38ba8;
+  --cyan: #89dceb;
+
+  --selection: #26406b;
+  --cursor: #8bd5ff;
+  --find: #3b3a1f;
+  --find-current: #5e5a26;
+}
