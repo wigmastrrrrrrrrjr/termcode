@@ -741,6 +741,18 @@ export class TermcodeStore {
     })
   }
 
+  private autoSaveTimer: ReturnType<typeof setTimeout> | null = null
+
+  private scheduleAutoSave(tabId: number): void {
+    if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer)
+    this.autoSaveTimer = setTimeout(() => {
+      this.autoSaveTimer = null
+      const current = this.state.tabs.find((item) => item.id === tabId)
+      if (!current || !current.path || !current.dirty || current.large || current.untitled) return
+      void this.writeTab({ ...current }, { silent: true })
+    }, 500)
+  }
+
   onEditorContent(): void {
     if (this.applying) return
     const tab = this.activeTab
@@ -756,6 +768,7 @@ export class TermcodeStore {
       ),
       cursor: { line: logical.row + 1, col: logical.col + 1 },
     })
+    this.scheduleAutoSave(tab.id)
   }
 
   onEditorCursor(): void {
@@ -811,7 +824,7 @@ export class TermcodeStore {
     await this.writeTab(tab)
   }
 
-  private async writeTab(tab: Tab): Promise<boolean> {
+  private async writeTab(tab: Tab, opts: { silent?: boolean } = {}): Promise<boolean> {
     if (!tab.path) return false
     if (tab.large) {
       this.toast("Large-file mode is windowed/read-only for now.", "error")
@@ -827,7 +840,7 @@ export class TermcodeStore {
         session,
       })
       this.persistSession()
-      this.toast(`Saved ${tab.rel || tab.name}`, "ok")
+      if (!opts.silent) this.toast(`Saved ${tab.rel || tab.name}`, "ok")
       return true
     } catch (error) {
       this.toast(`Could not save: ${errorText(error)}`, "error")
