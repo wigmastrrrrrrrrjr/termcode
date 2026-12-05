@@ -57,13 +57,32 @@ export function Welcome({
       paddingRight={2}
       overflow="hidden"
     >
+      {showLogo ? (
+        <ascii-font
+          text="termcode"
+          font="tiny"
+          color={[theme.accent, theme.accentStrong, theme.blue]}
+          backgroundColor={theme.bg}
+        />
+      ) : (
+        <text>
+          <span fg={theme.accent} attributes={1}>
+            term
+          </span>
+          <span fg={theme.accentStrong} attributes={1}>
+            code
+          </span>
+        </text>
+      )}
+      <text fg={theme.fgMuted}>termcode. a terminal coding ide</text>
       {workspace ? (
-        <text fg={theme.fgMuted}>
-          {workspace.name}
-          <span fg={theme.fgFaint}>{`  ${workspace.files.length} files`}</span>
+        <text fg={theme.fgFaint}>
+          {"project  "}
+          <span fg={theme.fgMuted}>{workspace.name}</span>
+          {`  ·  ${workspace.files.length} files`}
         </text>
       ) : (
-        <text fg={theme.fgMuted}>Open a folder or create a file to start.</text>
+        <text fg={theme.fgFaint}>Open a folder or create a file to start.</text>
       )}
       <box height={1} />
 
