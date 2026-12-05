@@ -24,14 +24,6 @@ export function Header({
       paddingLeft={1}
       paddingRight={1}
     >
-      <text fg={theme.accent}>◆ </text>
-      <text fg={theme.fg}>
-        <b>term</b>
-      </text>
-      <text fg={theme.accent}>
-        <b>code</b>
-      </text>
-      <text fg={theme.fgFaint}>{"   "}</text>
       <text fg={project ? theme.fgMuted : theme.fgFaint}>{project ?? "no folder open"}</text>
       <box flexGrow={1} />
       {showFileHint ? (
