@@ -1,4 +1,7 @@
+// Central app state and actions (the brain of termcode).
 import type { TextareaRenderable } from "@opentui/core"
+import { mkdirSync, writeFileSync } from "fs"
+import { homedir } from "os"
 import { basename, dirname, isAbsolute, join, resolve } from "path"
 import {
   ancestorsOf,
@@ -50,6 +53,8 @@ import {
 } from "./keymap"
 import { indexLines, readWindow, totalLines, type LineIndex } from "./largefile"
 import { planRun, runFile } from "./run"
+import { ensureConfig, readConfig, writeConfig, type TermcodeConfig } from "./config"
+import { createExampleMod, listMods, setModEnabled, type LoadedMod } from "./mods"
 
 export type FocusArea = "editor" | "sidebar"
 export type PaletteMode = "files" | "commands" | "theme"
@@ -102,6 +107,8 @@ export type Overlay =
   | { kind: "help" }
   | { kind: "shortcuts"; index: number; editing: boolean; error: string | null }
   | { kind: "run-output"; title: string; output: string; ok: boolean; code: number | null; durationMs: number }
+  | { kind: "confirm-dev-updates" }
+  | { kind: "mods"; index: number }
 
 export interface Toast {
   id: number
@@ -204,10 +211,13 @@ export class TermcodeStore {
   }
 
   async init(initialPath?: string): Promise<void> {
+    const cfg = ensureConfig()
+    void this.loadEnabledMods()
+
     let target: string | null = initialPath ? resolve(expandHome(initialPath)) : null
     if (!target) {
       const cwd = process.cwd()
-      const home = process.env.HOME ?? ""
+      const home = homedir()
       if (cwd !== home) target = cwd
     }
 
@@ -220,8 +230,52 @@ export class TermcodeStore {
     }
 
     this.set({ ready: true, focus: this.state.activeId ? "editor" : "sidebar" })
+
+    // Dev builds can opt into developer updates. Ask once.
+    const version = this.localVersionString()
+    if (version.includes("-dev") && !cfg.developerUpdatesPrompted) {
+      writeConfig({ developerUpdatesPrompted: true })
+      this.setOverlay({ kind: "confirm-dev-updates" })
+      return
+    }
+
     // Non-blocking update check (reads remote manifest from termcode server).
     void this.checkForUpdates()
+  }
+
+  private localVersionString(): string {
+    try {
+      const { readFileSync } = require("fs") as typeof import("fs")
+      const { resolve } = require("path") as typeof import("path")
+      // store.ts lives in src/core
+      return String(readFileSync(resolve(import.meta.dir, "../../VERSION"), "utf8")).trim()
+    } catch {
+      return "0.0.0"
+    }
+  }
+
+  private async loadEnabledMods(): Promise<void> {
+    try {
+      const mods = listMods().filter((m) => m.enabled && m.entry)
+      for (const mod of mods) {
+        const entry = resolve(mod.dir, mod.entry!)
+        if (!(await isFile(entry))) continue
+        try {
+          const modApi = {
+            version: this.localVersionString(),
+            toast: (msg: string) => this.toast(`[${mod.name}] ${msg}`, "info"),
+            configDir: join(homedir(), ".termcode"),
+            workspaceRoot: () => this.state.workspace?.root ?? null,
+          }
+          const loaded = await import(entry)
+          if (typeof loaded.activate === "function") await loaded.activate(modApi)
+        } catch (err) {
+          this.toast(`Mod '${mod.name}' failed: ${errorText(err)}`, "error")
+        }
+      }
+    } catch {
+      // mods are optional
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -605,7 +659,7 @@ export class TermcodeStore {
     }
     if (result.binary) {
       this.set({ loadingFile: null })
-      this.toast("That looks like a binary file — termcode edits text.", "error")
+      this.toast("That looks like a binary file  -  termcode edits text.", "error")
       return
     }
     if (result.tooLarge) {
@@ -652,10 +706,14 @@ export class TermcodeStore {
   }
 
   newTab(): void {
+    const name = uniqueTabName(this.state.tabs)
+    const drafts = join(homedir(), ".termcode", "drafts")
+    try { mkdirSync(drafts, { recursive: true }) } catch {}
+    const draftPath = join(drafts, `${name}.txt`)
     const tab: Tab = {
       id: this.nextTabId++,
-      path: null,
-      name: uniqueTabName(this.state.tabs),
+      path: draftPath,
+      name,
       rel: "",
       text: "",
       savedText: "",
@@ -667,6 +725,7 @@ export class TermcodeStore {
       wrap: false,
       untitled: true,
     }
+    try { writeFileSync(draftPath, "", "utf8") } catch {}
     this.set({
       tabs: [...this.state.tabs, tab],
       activeId: tab.id,
@@ -746,11 +805,14 @@ export class TermcodeStore {
   private autoSaveTimer: ReturnType<typeof setTimeout> | null = null
 
   private scheduleAutoSave(tabId: number): void {
+    const cfg = readConfig()
+    if (cfg.autoSave === false) return
     if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer)
     this.autoSaveTimer = setTimeout(() => {
       this.autoSaveTimer = null
       const current = this.state.tabs.find((item) => item.id === tabId)
-      if (!current || !current.path || !current.dirty || current.large || current.untitled) return
+      if (!current || !current.path || !current.dirty || current.large) return
+      // Untitled tabs autosave to their draft path; normal tabs autosave in place.
       void this.writeTab({ ...current }, { silent: true })
     }, 500)
   }
@@ -882,7 +944,8 @@ export class TermcodeStore {
     }
     try {
       await writeTextFile(tab.path, tab.text, tab.eol)
-      const session = rememberFile(this.state.session, tab.path)
+      // Draft autosaves keep the tab untitled; real files are remembered in session.
+      const session = tab.untitled ? this.state.session : rememberFile(this.state.session, tab.path)
       this.set({
         tabs: this.state.tabs.map((item) =>
           item.id === tab.id ? { ...item, savedText: item.text, dirty: false } : item,
@@ -905,7 +968,7 @@ export class TermcodeStore {
     if (!tab) return
     const base = this.state.workspace?.root ?? process.cwd()
     const fallback = tab.name.startsWith("Untitled") ? `${tab.name.toLowerCase()}.txt` : tab.name
-    const value = tab.path ?? join(base, fallback)
+    const value = tab.untitled ? join(base, fallback) : (tab.path ?? join(base, fallback))
     this.setOverlay({ kind: "save-as", value, error: null, tabId, intent })
   }
 
@@ -939,6 +1002,11 @@ export class TermcodeStore {
     const workspace = this.state.workspace
     const language = languageForFile(target)
     const rel = workspace && inside(workspace.root, target) ? relativeTo(workspace.root, target) : displayPath(target)
+    // If this was an untitled draft, remove the draft file after promoting it.
+    if (tab.untitled && tab.path && tab.path !== target) {
+      try { const { rmSync } = require("fs") as typeof import("fs"); rmSync(tab.path, { force: true }) } catch {}
+    }
+
     const session = rememberFile(this.state.session, target)
     let files = workspace?.files ?? []
     if (workspace && inside(workspace.root, target)) {
@@ -995,7 +1063,7 @@ export class TermcodeStore {
     const tab = this.activeTab
     if (!tab?.path) return
     if (tab.dirty) {
-      this.toast("Reload skipped — this file has unsaved changes.", "info")
+      this.toast("Reload skipped  -  this file has unsaved changes.", "info")
       return
     }
     try {
@@ -1173,7 +1241,7 @@ export class TermcodeStore {
   // Overlays
   // -------------------------------------------------------------------------
 
-  private setOverlay(overlay: Overlay): void {
+  setOverlay(overlay: Overlay): void {
     this.set({ overlay })
     if (overlay.kind === "none") {
       if (this.state.focus === "editor" && this.state.activeId !== null) this.focusEditorSoon()
@@ -1268,7 +1336,7 @@ export class TermcodeStore {
 
   openPalette(mode: PaletteMode): void {
     if (mode === "files" && !this.state.workspace) {
-      this.toast("Open a folder first — then Ctrl+P searches it.", "info")
+      this.toast("Open a folder first  -  then Ctrl+P searches it.", "info")
       this.openFolderDialog()
       return
     }
@@ -1438,6 +1506,53 @@ export class TermcodeStore {
       overlay: { kind: "none" },
     })
     this.toast("Update scheduled. It will run in the background when you close termcode.", "ok")
+  }
+
+  toggleAutoSave(): void {
+    const cfg = readConfig()
+    const next = !(cfg.autoSave !== false)
+    writeConfig({ autoSave: next })
+    this.toast(next ? "Auto save enabled" : "Auto save disabled", "info")
+  }
+
+  requestDeveloperUpdates(): void {
+    this.setOverlay({ kind: "confirm-dev-updates" })
+  }
+
+  confirmDeveloperUpdates(): void {
+    writeConfig({ developerUpdates: true, autoCheckUpdates: true })
+    this.setOverlay({ kind: "none" })
+    this.toast("Developer updates enabled.", "ok")
+    void this.checkForUpdates()
+  }
+
+  declineDeveloperUpdates(): void {
+    writeConfig({ developerUpdates: false })
+    this.setOverlay({ kind: "none" })
+    this.toast("Developer updates remain off.", "info")
+  }
+
+  openMods(): void {
+    this.setOverlay({ kind: "mods", index: 0 })
+  }
+
+  modsList(): LoadedMod[] {
+    return listMods()
+  }
+
+  toggleModAt(index: number): void {
+    const mods = listMods()
+    const mod = mods[index]
+    if (!mod) return
+    setModEnabled(mod, !mod.enabled)
+    this.toast(`${mod.name} ${mod.enabled ? "disabled" : "enabled"}. Restart to fully apply JS mods.`, "ok")
+    this.setOverlay({ kind: "mods", index })
+  }
+
+  createExampleMod(): void {
+    const dir = createExampleMod()
+    this.toast(`Created example mod at ${displayPath(dir)}`, "ok")
+    this.setOverlay({ kind: "mods", index: 0 })
   }
 
   async checkForUpdates(): Promise<void> {

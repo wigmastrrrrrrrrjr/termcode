@@ -1,3 +1,4 @@
+// Top bar: project name, file info, and quick hints.
 import type { Theme } from "../core/theme"
 import { Kbd } from "./atoms"
 

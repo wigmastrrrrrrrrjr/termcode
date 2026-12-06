@@ -1,5 +1,5 @@
 /*
- * termcode — Midnight
+ * termcode  -  Midnight
  * The default theme. Every colour in the editor comes from these variables.
  * Add your own file here to make termcode feel like home.
  */
@@ -29,7 +29,7 @@
   --accent-dim: #24483f;
   --blue: #7aa2f7;
   --purple: #bb9af7;
-  --green: #9ece6a;
+  --green: #9ece6e;
   --yellow: #e0c080;
   --orange: #ff9e64;
   --red: #f7768e;

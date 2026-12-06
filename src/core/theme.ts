@@ -1,3 +1,4 @@
+// Theme loader: reads CSS theme files into UI colors.
 import { readFileSync, readdirSync } from "fs"
 import { join } from "path"
 

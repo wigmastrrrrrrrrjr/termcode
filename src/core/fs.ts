@@ -1,3 +1,4 @@
+// File system helpers: tree loading, session, read/write utilities.
 import { promises as fsp, readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from "fs"
 import { homedir } from "os"
 import { basename, dirname, isAbsolute, join, relative, resolve } from "path"

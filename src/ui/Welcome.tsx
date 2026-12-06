@@ -1,3 +1,4 @@
+// Welcome screen shown when no file is open.
 import { basename } from "path"
 import type { AppState, TermcodeStore } from "../core/store"
 import type { Theme } from "../core/theme"

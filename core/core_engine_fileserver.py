@@ -3,7 +3,7 @@
 termcode core engine fileserver (local helper).
 
 Serves local termcode metadata and update payloads for debugging/tools.
-The real update source of truth is the remote termcode server (Cloudflare Worker)
+The real update source of truth is the remote termcode server (developer server)
 backed by Upstash Blob storage.
 """
 

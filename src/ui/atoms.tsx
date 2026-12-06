@@ -1,3 +1,4 @@
+// Small shared UI bits (badges, hints, truncation).
 import { useState } from "react"
 import type { ReactNode } from "react"
 import { useAnimationTick } from "@opentui/react"

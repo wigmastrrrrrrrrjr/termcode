@@ -1,3 +1,4 @@
+// Command palette definitions (labels, shortcuts, actions).
 import type { TermcodeStore } from "./store"
 
 export interface CommandDef {
@@ -48,6 +49,30 @@ export const COMMANDS: CommandDef[] = [
     description: "Run the current file (detects installed runtime)",
     shortcut: "Ctrl+R",
     run: (s) => void s.runActiveFile(),
+  },
+  {
+    id: "toggle-autosave",
+    label: "Toggle auto save",
+    description: "Enable or disable automatic saving",
+    run: (s) => s.toggleAutoSave(),
+  },
+  {
+    id: "developer-updates",
+    label: "Developer updates (opt-in)",
+    description: "Opt into developer update channel",
+    run: (s) => s.requestDeveloperUpdates(),
+  },
+  {
+    id: "mods",
+    label: "Mod menu",
+    description: "Load or unload mods (.tcmd)",
+    run: (s) => s.openMods(),
+  },
+  {
+    id: "github",
+    label: "Connect GitHub (placeholder)",
+    description: "Integration coming later",
+    run: (s) => s.toast("GitHub integration is a placeholder for now. Coming later.", "info"),
   },
   {
     id: "find",

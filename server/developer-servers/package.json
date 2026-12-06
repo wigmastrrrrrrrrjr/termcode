@@ -1,5 +1,5 @@
 {
-  "name": "termcode-update-worker",
+  "name": "termcode-developer-servers",
   "private": true,
   "type": "module",
   "scripts": {

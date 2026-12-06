@@ -1,3 +1,4 @@
+// Modal overlays: palette, prompts, help, shortcuts, mods.
 import { useEffect, useRef } from "react"
 import type { ReactNode } from "react"
 import type { InputRenderable } from "@opentui/core"
@@ -64,7 +65,7 @@ export function OverlayHost({
           <PromptPanel
             theme={theme}
             title="Open folder"
-            helper="Type a folder path — blank means this directory"
+            helper="Type a folder path  -  blank means this directory"
             value={overlay.value}
             placeholder="/path/to/folder"
             error={overlay.error}
@@ -109,6 +110,12 @@ export function OverlayHost({
         ) : null}
         {overlay.kind === "run-output" ? (
           <RunOutputPanel theme={theme} overlay={overlay} width={width} height={height} />
+        ) : null}
+        {overlay.kind === "confirm-dev-updates" ? (
+          <DevUpdatesPanel theme={theme} width={width} />
+        ) : null}
+        {overlay.kind === "mods" ? (
+          <ModsPanel theme={theme} store={store} index={overlay.index} width={width} height={height} />
         ) : null}
       </box>
     ) : null
@@ -768,6 +775,51 @@ function UpdatePanel({
       <box height={1} />
       <text fg={theme.fgFaint}><span fg={theme.green}>Y/Enter</span><span fg={theme.fgFaint}> update on close   </span><span fg={theme.red}>N/Esc</span><span fg={theme.fgFaint}> not now</span></text>
       <text fg={theme.fgFaint}>when you close the editor the update will run in the background.</text>
+    </box>
+  )
+}
+
+function ModsPanel({ theme, store, index, width, height }: { theme: Theme; store: TermcodeStore; index: number; width: number; height: number }) {
+  const mods = store.modsList()
+  const panelWidth = Math.max(44, Math.min(width - 8, 86))
+  const panelHeight = Math.max(10, Math.min(height - 6, 18))
+  const visible = Math.max(1, panelHeight - 7)
+  const start = Math.max(0, Math.min(index - Math.floor(visible / 2), Math.max(0, mods.length - visible)))
+  const rows = mods.slice(start, start + visible)
+  return (
+    <box width={panelWidth} height={panelHeight} flexDirection="column" border borderStyle="rounded" borderColor={theme.borderStrong} backgroundColor={theme.bgPanel} title=" Mods " titleColor={theme.accent} titleAlignment="left" paddingLeft={1} paddingRight={1} overflow="hidden">
+      <box height={1} flexShrink={0}><text fg={theme.fgFaint}>Drop mod folders or .tcmd files in ~/.termcode/mods</text></box>
+      <box height={1} flexShrink={0} />
+      {rows.length === 0 ? <box height={1}><text fg={theme.fgFaint}>No mods found. Press n to create an example mod.</text></box> : null}
+      {rows.map((mod, i) => {
+        const real = start + i
+        const active = real === index
+        const marker = mod.enabled ? "●" : "○"
+        const color = mod.enabled ? theme.green : theme.fgFaint
+        return (
+          <box key={mod.metaPath} height={1} flexDirection="row" backgroundColor={active ? theme.bgActive : undefined}>
+            <text fg={active ? theme.accent : theme.fgFaint}>{active ? "› " : "  "}</text>
+            <text fg={color}>{marker} </text>
+            <text fg={active ? theme.fg : theme.fgMuted}>{truncateEnd(mod.name, 24)}</text>
+            <text fg={theme.fgFaint}> {truncateEnd(mod.version, 10)}</text>
+            <text fg={theme.fgFaint}>  {truncateEnd(mod.description ?? mod.dir, panelWidth - 44)}</text>
+          </box>
+        )
+      })}
+      <box flexGrow={1} />
+      <box height={1} flexShrink={0}><text fg={theme.fgFaint}><span fg={theme.green}>Enter/Space</span> toggle   <span fg={theme.green}>n</span> new example   <span fg={theme.red}>Esc</span> close</text></box>
+    </box>
+  )
+}
+
+function DevUpdatesPanel({ theme, width }: { theme: Theme; width: number }) {
+  const panelWidth = Math.max(44, Math.min(width - 8, 76))
+  return (
+    <box width={panelWidth} height={8} flexDirection="column" border borderStyle="rounded" borderColor={theme.orange} backgroundColor={theme.bgPanel} title=" Developer updates " titleColor={theme.orange} titleAlignment="left" paddingLeft={2} paddingRight={2} overflow="hidden">
+      <box height={1} />
+      <text fg={theme.fg}>are you sure you want to opt into developer updates. this could be potentially dangerous or damaging to your project files.</text>
+      <box height={1} />
+      <text fg={theme.fgFaint}><span fg={theme.green}>Y/Enter</span><span fg={theme.fgFaint}> opt in   </span><span fg={theme.red}>N/Esc</span><span fg={theme.fgFaint}> keep off</span></text>
     </box>
   )
 }

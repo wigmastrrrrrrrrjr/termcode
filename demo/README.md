@@ -1,6 +1,6 @@
 # project aurora
 
-A tiny workspace for trying **termcode** — open a file, edit something, and save it.
+A tiny workspace for trying **termcode**  -  open a file, edit something, and save it.
 
 - `src/app.ts` is the entry point
 - `src/theme.css` holds the design tokens

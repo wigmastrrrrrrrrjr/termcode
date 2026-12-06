@@ -1,3 +1,4 @@
+// Run-current-file helper: picks a runtime and captures output.
 import { basename, dirname, extname } from "path"
 
 export interface RunPlan {

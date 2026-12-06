@@ -5,7 +5,7 @@ termcode background updater.
 This script is intentionally separate from the TUI. The editor schedules it on
 exit so the update can happen in the background without blocking the user.
 
-It talks to the termcode update server (Cloudflare Worker) which serves a
+It talks to the termcode update server (developer server) which serves a
 manifest and file payloads from an Upstash Blob-backed store. Uploads are done
 directly to the database (Upstash Blob) out of band; this updater only reads.
 """

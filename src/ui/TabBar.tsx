@@ -1,3 +1,4 @@
+// Open file tabs.
 import type { TermcodeStore, Tab } from "../core/store"
 import type { Theme } from "../core/theme"
 

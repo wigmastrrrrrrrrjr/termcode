@@ -1,3 +1,4 @@
+// Syntax highlighting via Shiki with a small line cache.
 import { bundledLanguages, createHighlighter } from "shiki"
 import type { SyntaxStyle, TextareaRenderable } from "@opentui/core"
 import { availableThemes, loadTheme, makeShikiTheme, type Theme } from "./theme"

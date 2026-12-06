@@ -1,18 +1,19 @@
 {
   "name": "termcode",
-  "version": "0.1.0",
-  "description": "termcode. a terminal coding ide",
+  "version": "1.0.0-dev.1",
+  "description": "termcode - a tiny terminal code editor (developer v1)",
   "type": "module",
   "private": true,
   "bin": {
-    "termcode": "./bin/termcode"
+    "termcode": "./bin/termcode",
+    "termcode-dev": "./bin/termcode-dev"
   },
   "scripts": {
-    "start": "bun run src/index.tsx",
     "dev": "bun run src/index.tsx",
+    "start": "bun run src/index.tsx",
+    "typecheck": "bunx tsc --noEmit",
     "test": "bun test",
-    "typecheck": "tsc --noEmit",
-    "preview": "bun run scripts/preview.tsx"
+    "push:db": "bun run scripts/dev_push.ts push --incrementversion -userbuild"
   },
   "dependencies": {
     "@opentui/core": "^0.9.13",

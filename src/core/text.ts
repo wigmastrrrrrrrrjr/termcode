@@ -1,3 +1,4 @@
+// Text editing helpers: indent, comment toggle, find, pairs.
 import type { EditBuffer } from "@opentui/core"
 import type { TextareaRenderable } from "@opentui/core"
 import type { LanguageInfo } from "./languages"

@@ -1,3 +1,4 @@
+// App shell: wires the store into the terminal UI layout.
 import { useEffect, useMemo, useSyncExternalStore } from "react"
 import { SyntaxStyle } from "@opentui/core"
 import { useKeyboard, useRenderer, useTerminalDimensions } from "@opentui/react"

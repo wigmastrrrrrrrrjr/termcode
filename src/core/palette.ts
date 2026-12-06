@@ -1,3 +1,4 @@
+// Palette item builders for files, commands, and themes.
 import { rankByFuzzy } from "./fuzzy"
 import { fileBadge } from "./languages"
 import { loadTheme, availableThemes } from "./theme"

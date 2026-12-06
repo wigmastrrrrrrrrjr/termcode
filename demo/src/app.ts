@@ -21,7 +21,7 @@ const server = createServer({ port: 3000 })
 
 server.on("request", (request: { method: string; path: string }) => {
   const message = summarize(notes)
-  console.log(`→ ${request.method} ${request.path} — ${message}`)
+  console.log(`→ ${request.method} ${request.path}  -  ${message}`)
 })
 
 export { notes, server }

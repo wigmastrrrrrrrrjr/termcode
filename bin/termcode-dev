@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# termcode-dev: private developer CLI (not for public use)
+set -euo pipefail
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+DIR="$(cd "$(dirname "$SOURCE")" && pwd)"
+ROOT="$(cd "$DIR/.." && pwd)"
+exec bun run "$ROOT/scripts/dev_push.ts" "$@"

@@ -1,3 +1,4 @@
+// File explorer sidebar.
 import type { AppState, TermcodeStore } from "../core/store"
 import type { Theme } from "../core/theme"
 import { fileBadge } from "../core/languages"

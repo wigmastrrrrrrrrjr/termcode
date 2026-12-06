@@ -1,3 +1,4 @@
+// Editor view: line numbers, gutter, and the OpenTUI textarea.
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { RefObject } from "react"
 import type { InputRenderable, SyntaxStyle, TextareaRenderable } from "@opentui/core"

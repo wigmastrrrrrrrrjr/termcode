@@ -1,3 +1,4 @@
+// Bottom status bar: cursor, language, messages.
 import type { AppState } from "../core/store"
 import type { Theme } from "../core/theme"
 import { spacing } from "./atoms"

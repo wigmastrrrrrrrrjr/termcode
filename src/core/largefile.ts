@@ -1,3 +1,4 @@
+// Large file support: sparse line index and windowed reads.
 import { open, stat } from "fs/promises"
 
 export interface LineIndex {

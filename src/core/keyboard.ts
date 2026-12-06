@@ -1,3 +1,4 @@
+// Global keyboard handler: routes keys before the editor buffer.
 import type { KeyEvent } from "@opentui/core"
 import type { TermcodeStore } from "./store"
 import { bindingFor, eventToBinding, matchesBinding } from "./keymap"
@@ -150,6 +151,49 @@ export function handleKey(store: TermcodeStore, key: KeyEvent): void {
     } else if (name === "s" || isReturn(key)) {
       key.preventDefault()
       void store.saveAllAndQuit()
+    }
+    return
+  }
+
+  if (overlay.kind === "confirm-dev-updates") {
+    if (name === "escape" || name === "n") {
+      key.preventDefault()
+      store.declineDeveloperUpdates()
+    } else if (name === "y" || isReturn(key)) {
+      key.preventDefault()
+      store.confirmDeveloperUpdates()
+    }
+    return
+  }
+
+  if (overlay.kind === "mods") {
+    if (name === "escape") {
+      key.preventDefault()
+      store.closeOverlay()
+      return
+    }
+    const mods = store.modsList()
+    if (name === "up" || (key.ctrl && name === "k")) {
+      key.preventDefault()
+      const next = Math.max(0, overlay.index - 1)
+      store.setOverlay({ kind: "mods", index: next })
+      return
+    }
+    if (name === "down" || (key.ctrl && name === "j")) {
+      key.preventDefault()
+      const next = Math.min(Math.max(0, mods.length - 1), overlay.index + 1)
+      store.setOverlay({ kind: "mods", index: next })
+      return
+    }
+    if (isReturn(key) || name === "space") {
+      key.preventDefault()
+      store.toggleModAt(overlay.index)
+      return
+    }
+    if (name === "n") {
+      key.preventDefault()
+      store.createExampleMod()
+      return
     }
     return
   }

@@ -1,3 +1,4 @@
+// Language detection and comment rules by file extension/name.
 export interface LanguageInfo {
   /** Shiki language id, or null for plain text. */
   id: string | null

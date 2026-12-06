@@ -1,3 +1,4 @@
+// Tiny fuzzy matcher used by quick open and command palette.
 export interface FuzzyMatch {
   score: number
   indices: number[]

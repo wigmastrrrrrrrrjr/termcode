@@ -1,3 +1,4 @@
+// Entry point: boots the OpenTUI renderer and handles update-on-close.
 import { createCliRenderer } from "@opentui/core"
 import { createRoot } from "@opentui/react"
 import { App } from "./App"

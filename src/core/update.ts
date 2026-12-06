@@ -1,8 +1,10 @@
+// Update checks and background updater scheduling.
 import { spawn } from "child_process"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs"
 import { homedir } from "os"
 import { dirname, join, resolve } from "path"
 import { fileURLToPath } from "url"
+import { readConfig } from "./config"
 
 export interface UpdateManifest {
   version: string
@@ -45,16 +47,8 @@ export function readLocalVersion(): string {
   }
 }
 
-function configPath(): string {
-  return join(homedir(), ".termcode", "appdata", "config.json")
-}
-
-function readConfig(): { updateServer?: string; autoCheckUpdates?: boolean } {
-  try {
-    return JSON.parse(readFileSync(configPath(), "utf8")) as { updateServer?: string; autoCheckUpdates?: boolean }
-  } catch {
-    return {}
-  }
+export function isDevBuild(): boolean {
+  return readLocalVersion().includes("-dev")
 }
 
 export function getUpdateServer(): string {
@@ -77,6 +71,8 @@ function isNewerVersion(latest: string, current: string): boolean {
 export async function checkForUpdate(): Promise<PendingUpdate | null> {
   const config = readConfig()
   if (config.autoCheckUpdates === false) return null
+  // Developer updates are opt-in and only for dev builds.
+  if (isDevBuild() && config.developerUpdates !== true) return null
 
   const server = getUpdateServer()
   if (!server || server.includes("example.workers.dev")) {

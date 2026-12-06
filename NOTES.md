@@ -1,4 +1,4 @@
-# termcode — working notes
+# termcode  -  working notes
 
 A calm, compact terminal code editor built with OpenTUI + React and themed by real CSS files.
 
@@ -13,13 +13,13 @@ Run: `bun run src/index.tsx [folder-or-file]` (or `./bin/termcode`).
 - `testRender` is headless-safe, but terminal title/background calls throw: guard them.
 
 ## Architecture
-- `src/theme.ts` — reads `themes/*.css`, exposes `Theme` tokens, builds a Shiki theme.
-- `src/syntax.ts` — Shiki singleton, sync + async tokenisation, highlight painters.
-- `src/store.ts` — `TermcodeStore` + `useSyncExternalStore`; owns tabs, tree, overlays, focus.
-- `src/keyboard.ts` — the single global key contract.
-- `src/ui/*` — header, tabs, sidebar, editor, welcome, status bar, overlays.
-- `src/App.tsx` — layout, SyntaxStyle lifecycle, responsive sidebar.
-- `scripts/preview.tsx` — headless render → char frame + HTML + span JSON in /tmp/termcode-preview.
+- `src/theme.ts`  -  reads `themes/*.css`, exposes `Theme` tokens, builds a Shiki theme.
+- `src/syntax.ts`  -  Shiki singleton, sync + async tokenisation, highlight painters.
+- `src/store.ts`  -  `TermcodeStore` + `useSyncExternalStore`; owns tabs, tree, overlays, focus.
+- `src/keyboard.ts`  -  the single global key contract.
+- `src/ui/*`  -  header, tabs, sidebar, editor, welcome, status bar, overlays.
+- `src/App.tsx`  -  layout, SyntaxStyle lifecycle, responsive sidebar.
+- `scripts/preview.tsx`  -  headless render → char frame + HTML + span JSON in /tmp/termcode-preview.
 
 ## Bugs found and fixed
 - Shiki theme: a broad `source`/`text` token rule made the matcher paint whole lines the

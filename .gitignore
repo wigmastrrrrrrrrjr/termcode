@@ -2,9 +2,12 @@ node_modules/
 .DS_Store
 *.log
 /tmp/
+server/developer-servers/node_modules/
+server/developer-servers/.wrangler/
 server/worker/node_modules/
 server/worker/.wrangler/
 .wrangler/
 .termcode/appdata/core/update_files/data/tmp/
 bun.lockb
 demo/bigfile.ts
+drafts/

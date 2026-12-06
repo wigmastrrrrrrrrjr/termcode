@@ -1,3 +1,4 @@
+// Keybinding model: defaults, normalization, matching, persistence.
 export interface KeyBindingDef {
   id: string
   label: string
