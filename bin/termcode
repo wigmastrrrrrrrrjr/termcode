@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Launch termcode from a checkout. Pass a file or folder to open it.
+# Launch Tcode from a checkout. Pass a file or folder to open it.
 set -e
 
 SELF="$0"

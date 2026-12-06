@@ -60,7 +60,7 @@ export function Welcome({
     >
       {showLogo ? (
         <ascii-font
-          text="termcode"
+          text="Tcode"
           font="tiny"
           color={[theme.accent, theme.accentStrong, theme.blue]}
           backgroundColor={theme.bg}
@@ -75,7 +75,7 @@ export function Welcome({
           </span>
         </text>
       )}
-      <text fg={theme.fgMuted}>termcode. a terminal coding ide</text>
+      <text fg={theme.fgMuted}>Tcode. a tiny terminal code editor</text>
       {workspace ? (
         <text fg={theme.fgFaint}>
           {"project  "}

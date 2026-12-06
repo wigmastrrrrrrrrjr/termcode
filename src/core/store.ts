@@ -1,4 +1,4 @@
-// Central app state and actions (the brain of termcode).
+// Central app state and actions (the brain of Tcode).
 import type { TextareaRenderable } from "@opentui/core"
 import { existsSync, mkdirSync, writeFileSync } from "fs"
 import { homedir } from "os"
@@ -32,7 +32,7 @@ import {
 import { detectEol, detectIndentUnit, languageForFile, type LanguageInfo } from "./languages"
 import { paletteItems } from "./palette"
 import { findCommand, runCommand } from "./commands"
-import { loadTheme, type Theme } from "./theme"
+import { loadTheme, oppositeMode, themeForMode, type Theme } from "./theme"
 import {
   cursorStringIndex,
   findMatches,
@@ -240,7 +240,7 @@ export class TermcodeStore {
       return
     }
 
-    // Non-blocking update check (reads remote manifest from termcode server).
+    // Non-blocking update check (reads remote manifest from Tcode server).
     void this.checkForUpdates()
   }
 
@@ -660,7 +660,7 @@ export class TermcodeStore {
     }
     if (result.binary) {
       this.set({ loadingFile: null })
-      this.toast("That looks like a binary file  -  termcode edits text.", "error")
+      this.toast("That looks like a binary file - Tcode edits text.", "error")
       return
     }
     if (result.tooLarge) {
@@ -1536,7 +1536,7 @@ export class TermcodeStore {
       pendingUpdate: { ...pending, accepted: true },
       overlay: { kind: "none" },
     })
-    this.toast("Update scheduled. It will run in the background when you close termcode.", "ok")
+    this.toast("Update scheduled. It will run in the background when you close Tcode.", "ok")
   }
 
   toggleAutoSave(): void {
@@ -1619,7 +1619,26 @@ export class TermcodeStore {
     const session = { ...this.state.session, theme: theme.id }
     this.set({ theme, session, overlay: { kind: "none" } })
     this.persistSession()
+    // Remember last theme used for this color mode so toggling feels natural.
+    if (theme.type === "dark") writeConfig({ lastDarkTheme: theme.id })
+    else writeConfig({ lastLightTheme: theme.id })
     this.toast(`Theme: ${theme.label}`, "info")
+    this.focusEditorSoon()
+  }
+
+  toggleColorMode(): void {
+    const current = this.state.theme
+    const targetMode = oppositeMode(current.type)
+    const cfg = readConfig()
+    const preferred = targetMode === "dark" ? cfg.lastDarkTheme : cfg.lastLightTheme
+    const nextId = themeForMode(targetMode, preferred)
+    const theme = loadTheme(nextId)
+    const session = { ...this.state.session, theme: theme.id }
+    this.set({ theme, session, overlay: { kind: "none" } })
+    this.persistSession()
+    if (theme.type === "dark") writeConfig({ lastDarkTheme: theme.id })
+    else writeConfig({ lastLightTheme: theme.id })
+    this.toast(`${targetMode === "dark" ? "Dark" : "Light"} mode: ${theme.label}`, "info")
     this.focusEditorSoon()
   }
 

@@ -1,5 +1,5 @@
-// termcode-dev push: bumps version and uploads the release to Upstash Blob (private)
-// Usage: termcode-dev push --incrementversion -userbuild
+// tcode-dev push: bumps version and uploads the release to Upstash Blob (private)
+// Usage: tcode-dev push --incrementversion -userbuild
 import { createHash } from "crypto"
 import { readFileSync, writeFileSync, readdirSync, statSync } from "fs"
 import { join, relative } from "path"
@@ -85,7 +85,7 @@ async function upstashPut(token: string, key: string, body: Buffer): Promise<voi
 
 async function main() {
   if (!doPush) {
-    console.log("usage: termcode-dev push --incrementversion -userbuild")
+    console.log("usage: tcode-dev push --incrementversion -userbuild")
     process.exit(2)
   }
 
@@ -111,8 +111,8 @@ async function main() {
   const manifest = {
     version,
     channel: "dev",
-    notes: `termcode dev build ${version}`,
-    core: ["package.json", "VERSION", "src/index.tsx", "src/core/update.ts", "src/core/store.ts", "bin/termcode", "bin/termcode-dev"],
+    notes: `Tcode dev build ${version}`,
+    core: ["package.json", "VERSION", "src/index.tsx", "src/core/update.ts", "src/core/store.ts", "bin/tcode", "bin/termcode", "bin/tcode-dev", "bin/termcode-dev"],
     files: files.map((path) => ({ path, sha256: createHash("sha256").update(readFileSync(join(root, path))).digest("hex") })),
   }
 

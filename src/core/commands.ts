@@ -117,6 +117,12 @@ export const COMMANDS: CommandDef[] = [
     run: (s) => s.openPalette("theme"),
   },
   {
+    id: "toggle-color-mode",
+    label: "Toggle dark/light mode",
+    description: "Switch between a dark and a light theme",
+    run: (s) => s.toggleColorMode(),
+  },
+  {
     id: "reload",
     label: "Reload file from disk",
     run: (s) => s.reloadActive(),

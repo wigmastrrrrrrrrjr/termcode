@@ -10,6 +10,9 @@ export interface TermcodeConfig {
   developerUpdates?: boolean
   developerUpdatesPrompted?: boolean
   githubIntegration?: { enabled: boolean; connected: boolean; note?: string }
+  /** Remembered theme ids for dark/light mode switching. */
+  lastDarkTheme?: string
+  lastLightTheme?: string
 }
 
 function configDir(): string {

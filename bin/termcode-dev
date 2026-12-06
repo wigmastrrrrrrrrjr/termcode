@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# termcode-dev: private developer CLI (not for public use)
+# tcode-dev: private developer CLI (not for public use)
 set -euo pipefail
 SOURCE="${BASH_SOURCE[0]}"
 while [ -L "$SOURCE" ]; do

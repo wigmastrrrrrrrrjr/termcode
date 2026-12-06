@@ -56,7 +56,7 @@ export default {
     const base = prefix(env);
 
     if (path === "/" || path === "/health") {
-      return json({ name: "termcode-update-server", ok: true });
+      return json({ name: "tcode-update-server", ok: true });
     }
 
     try {

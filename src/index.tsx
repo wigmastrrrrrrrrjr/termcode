@@ -29,7 +29,7 @@ store.onQuit = () => {
   void renderer.closed.then(() => {
     if (updating) {
       const msg1 = "updating if you have anything else important to do open another terminal."
-      const msg2 = "DO NOT CLONE THIS UPDATE THIS IS A CRITICAL ONE AND COULD COMPLETELY BREAK YOUR TERMCODE."
+      const msg2 = "DO NOT CLONE THIS UPDATE THIS IS A CRITICAL ONE AND COULD COMPLETELY BREAK YOUR TCODE."
       const width = Math.max(msg1.length, msg2.length) + 2
       const top = "┌" + "─".repeat(width) + "┐"
       const bottom = "└" + "─".repeat(width) + "┘"

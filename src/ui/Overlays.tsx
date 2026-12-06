@@ -529,7 +529,7 @@ function QuitPanel({
       borderStyle="rounded"
       borderColor={theme.orange}
       backgroundColor={theme.bgPanel}
-      title=" Quit termcode? "
+      title=" Quit Tcode? "
       titleColor={theme.orange}
       titleAlignment="left"
       paddingLeft={2}
@@ -750,7 +750,7 @@ function ShortcutsPanel({
       {overlay.error ? (
         <box height={1} flexShrink={0} paddingLeft={1}><text fg={theme.red}>{truncateEnd(overlay.error, panelWidth - 4)}</text></box>
       ) : (
-        <box height={1} flexShrink={0} paddingLeft={1}><text fg={theme.fgFaint}>Bindings are saved in ~/.config/termcode/session.json</text></box>
+        <box height={1} flexShrink={0} paddingLeft={1}><text fg={theme.fgFaint}>Bindings are saved in ~/.termcode/session.json</text></box>
       )}
     </box>
   )
@@ -769,7 +769,7 @@ function UpdatePanel({
   return (
     <box width={panelWidth} height={10} flexDirection="column" border borderStyle="rounded" borderColor={theme.orange} backgroundColor={theme.bgPanel} title=" Update available " titleColor={theme.orange} titleAlignment="left" paddingLeft={2} paddingRight={2} overflow="hidden">
       <box height={1} />
-      <text fg={theme.fg}>hey there's an update. would you wanna update your termcode to the latest version?</text>
+      <text fg={theme.fg}>hey there's an update. would you wanna update your Tcode to the latest version?</text>
       <text fg={theme.fgMuted}>{`Version ${overlay.version}${overlay.core ? " (includes core files)" : ""}`}</text>
       <text fg={theme.fgFaint}>{truncateEnd(overlay.notes, panelWidth - 6)}</text>
       <box height={1} />

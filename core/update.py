@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-termcode background updater.
+Tcode background updater.
 
 This script is intentionally separate from the TUI. The editor schedules it on
 exit so the update can happen in the background without blocking the user.
 
-It talks to the termcode update server (developer server) which serves a
+It talks to the Tcode update server (developer server) which serves a
 manifest and file payloads from an Upstash Blob-backed store. Uploads are done
 directly to the database (Upstash Blob) out of band; this updater only reads.
 """
@@ -32,13 +32,13 @@ def log(tmp_dir: Path, message: str) -> None:
 
 
 def fetch_json(url: str) -> dict:
-    req = urllib.request.Request(url, headers={"User-Agent": "termcode-updater"})
+    req = urllib.request.Request(url, headers={"User-Agent": "tcode-updater"})
     with urllib.request.urlopen(req, timeout=15) as res:
         return json.loads(res.read().decode("utf-8"))
 
 
 def fetch_bytes(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "termcode-updater"})
+    req = urllib.request.Request(url, headers={"User-Agent": "tcode-updater"})
     with urllib.request.urlopen(req, timeout=30) as res:
         return res.read()
 
@@ -57,7 +57,7 @@ def apply_update(payload_path: Path) -> int:
         log(tmp_dir, "manifest has no files; nothing to do")
         return 0
 
-    stage = Path(tempfile.mkdtemp(prefix="termcode-update-", dir=str(tmp_dir)))
+    stage = Path(tempfile.mkdtemp(prefix="tcode-update-", dir=str(tmp_dir)))
     try:
         for entry in files:
             rel = entry["path"].lstrip("/")
@@ -88,7 +88,7 @@ def apply_update(payload_path: Path) -> int:
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="termcode updater")
+    parser = argparse.ArgumentParser(description="Tcode updater")
     parser.add_argument("--apply", help="Path to pending-update.json payload")
     args = parser.parse_args(argv)
 

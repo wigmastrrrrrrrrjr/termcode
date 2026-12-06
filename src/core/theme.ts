@@ -240,6 +240,21 @@ export function availableThemes(): string[] {
   return [...ids]
 }
 
+/** Pick a theme for a dark/light mode, preferring a remembered id. */
+export function themeForMode(mode: ThemeType, preferred?: string): string {
+  const ids = availableThemes()
+  if (preferred && ids.includes(preferred as ThemeId)) {
+    const t = loadTheme(preferred)
+    if (t.type === mode) return preferred
+  }
+  const found = ids.find((id) => loadTheme(id).type === mode)
+  return found ?? (mode === "light" ? "paper" : "midnight")
+}
+
+export function oppositeMode(mode: ThemeType): ThemeType {
+  return mode === "dark" ? "light" : "dark"
+}
+
 /** Build a TextMate/Shiki theme from the CSS syntax tokens. */
 export function makeShikiTheme(theme: Theme) {
   const s = theme.syn

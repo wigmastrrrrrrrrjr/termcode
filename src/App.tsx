@@ -46,7 +46,7 @@ export function App({ store }: { store: TermcodeStore }) {
   useEffect(() => {
     try {
       renderer.setBackgroundColor(theme.bg)
-      renderer.setTerminalTitle("termcode")
+      renderer.setTerminalTitle("Tcode")
     } catch {
       // Test renderers have no terminal session to control.
     }

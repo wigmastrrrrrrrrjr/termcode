@@ -1,11 +1,13 @@
 {
-  "name": "termcode",
+  "name": "tcode",
   "version": "1.0.0-dev.2",
-  "description": "termcode - a tiny terminal code editor (developer v1)",
+  "description": "Tcode - a tiny terminal code editor (developer v1)",
   "type": "module",
   "private": true,
   "bin": {
+    "tcode": "./bin/tcode",
     "termcode": "./bin/termcode",
+    "tcode-dev": "./bin/tcode-dev",
     "termcode-dev": "./bin/termcode-dev"
   },
   "scripts": {

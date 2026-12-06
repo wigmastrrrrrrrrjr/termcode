@@ -52,7 +52,7 @@ export function isDevBuild(): boolean {
 }
 
 export function getUpdateServer(): string {
-  return process.env.TERMCODE_UPDATE_SERVER || readConfig().updateServer || DEFAULT_SERVER
+  return process.env.TCODE_UPDATE_SERVER || process.env.TERMCODE_UPDATE_SERVER || readConfig().updateServer || DEFAULT_SERVER
 }
 
 interface ParsedVersion {
@@ -121,7 +121,7 @@ export async function checkForUpdate(): Promise<PendingUpdate | null> {
   try {
     const res = await fetch(`${server.replace(/\/$/, "")}/manifest.json`, {
       signal: controller.signal,
-      headers: { "user-agent": "termcode-updater" },
+      headers: { "user-agent": "tcode-updater" },
     })
     if (!res.ok) return null
     const manifest = (await res.json()) as UpdateManifest
@@ -132,7 +132,7 @@ export async function checkForUpdate(): Promise<PendingUpdate | null> {
     const core = Array.isArray(manifest.core) && manifest.core.length > 0
     return {
       version: manifest.version,
-      notes: manifest.notes || "A new termcode update is available.",
+      notes: manifest.notes || "A new Tcode update is available.",
       core,
       manifest,
     }
@@ -168,7 +168,7 @@ export async function scheduleBackgroundUpdate(update: PendingUpdate): Promise<v
   const child = spawn("python3", [script, "--apply", payloadPath], {
     detached: true,
     stdio: "ignore",
-    env: { ...process.env, TERMCODE_UPDATE_SERVER: getUpdateServer() },
+    env: { ...process.env, TCODE_UPDATE_SERVER: getUpdateServer(), TERMCODE_UPDATE_SERVER: getUpdateServer() },
   })
   child.unref()
 }

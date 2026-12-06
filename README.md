@@ -1,8 +1,8 @@
-# termcode
+# Tcode
 
 A tiny terminal code editor that feels like home.
 
-termcode is a compact, friendly terminal editor built with Bun and OpenTUI. It has tabs, a file tree, syntax highlighting, themes, quick open, and a few nice extras without trying to become a whole IDE.
+Tcode (command: `tcode`) is a compact, friendly terminal editor built with Bun and OpenTUI. It has tabs, a file tree, syntax highlighting, themes, quick open, and a few nice extras without trying to become a whole IDE.
 
 > This is the developer v1 line (`1.0.0-dev.x`). It is usable, but it is still getting shaped.
 
@@ -41,10 +41,10 @@ You need [Bun](https://bun.sh) installed.
 ## Run
 
 ```bash
-termcode            # open current folder
-termcode .          # same
-termcode myfile.ts  # open a file
-termcode ~/project  # open a folder
+tcode               # open current folder
+tcode .             # same
+tcode myfile.ts     # open a file
+tcode ~/project     # open a folder
 ```
 
 For local dev from this repo:
@@ -96,9 +96,9 @@ Open the mod menu from the command palette to enable/disable mods or create an e
 ## Developer updates
 
 Developer builds can opt into developer update checks. This is off by default.
-When enabled, termcode checks the developer server for a new manifest and can apply it after you close the app.
+When enabled, Tcode checks the developer server for a new manifest and can apply it after you close the app.
 
-There is also a private `termcode-dev` command for the maintainer workflow. It is not part of the public install story.
+There is also a private `tcode-dev` command for the maintainer workflow. It is not part of the public install story.
 
 ## Notes
 
