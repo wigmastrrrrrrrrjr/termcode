@@ -43,6 +43,13 @@ export const COMMANDS: CommandDef[] = [
     run: (s) => s.saveAsDialog(),
   },
   {
+    id: "run-file",
+    label: "Run file",
+    description: "Run the current file (detects installed runtime)",
+    shortcut: "Ctrl+R",
+    run: (s) => void s.runActiveFile(),
+  },
+  {
     id: "find",
     label: "Find in file…",
     shortcut: "Ctrl+F",

@@ -49,6 +49,7 @@ import {
   type Keymap,
 } from "./keymap"
 import { indexLines, readWindow, totalLines, type LineIndex } from "./largefile"
+import { planRun, runFile } from "./run"
 
 export type FocusArea = "editor" | "sidebar"
 export type PaletteMode = "files" | "commands" | "theme"
@@ -100,6 +101,7 @@ export type Overlay =
   | { kind: "find"; query: string; index: number; matches: Match[] }
   | { kind: "help" }
   | { kind: "shortcuts"; index: number; editing: boolean; error: string | null }
+  | { kind: "run-output"; title: string; output: string; ok: boolean; code: number | null; durationMs: number }
 
 export interface Toast {
   id: number
@@ -805,6 +807,54 @@ export class TermcodeStore {
     } else if (lineInWindow > windowSize - margin && tab.large.endLine < total) {
       const newStart = Math.min(Math.max(0, total - tab.large.windowLines), tab.large.startLine + Math.floor(tab.large.windowLines / 2))
       if (newStart !== tab.large.startLine) void this.loadLargeWindow(tab.id, newStart, lineInWindow - (newStart - tab.large.startLine))
+    }
+  }
+
+  async runActiveFile(): Promise<void> {
+    this.syncActive()
+    const tab = this.activeTab
+    if (!tab) {
+      this.toast("No file to run.", "error")
+      return
+    }
+    if (tab.large) {
+      this.toast("Can't run a large windowed file.", "error")
+      return
+    }
+    if (!tab.path) {
+      this.toast("Save the file first so it can be run.", "info")
+      this.saveAsDialog()
+      return
+    }
+    if (tab.dirty) {
+      const saved = await this.writeTab({ ...tab }, { silent: true })
+      if (!saved) return
+    }
+
+    const planned = planRun(tab.path, tab.language.id)
+    if (!planned.plan) {
+      this.toast(`Can't run: ${planned.missing ?? "no runner found"}.`, "error")
+      return
+    }
+    if (!Bun.which(planned.plan.command[0]!)) {
+      this.toast(`'${planned.plan.command[0]}' is not installed.`, "error")
+      return
+    }
+
+    this.toast(`Running ${planned.plan.label}…`, "info")
+    try {
+      const result = await runFile(planned.plan)
+      const output = [result.stdout, result.stderr].filter(Boolean).join(result.stdout && result.stderr ? "\n" : "")
+      this.setOverlay({
+        kind: "run-output",
+        title: `Run: ${tab.name} (${planned.plan.label})`,
+        output: output || "(no output)",
+        ok: result.ok,
+        code: result.code,
+        durationMs: result.durationMs,
+      })
+    } catch (error) {
+      this.toast(`Run failed: ${errorText(error)}`, "error")
     }
   }
 

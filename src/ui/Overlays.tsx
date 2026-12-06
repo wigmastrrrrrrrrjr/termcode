@@ -5,6 +5,7 @@ import type { AppState, TermcodeStore } from "../core/store"
 import { loadTheme, type Theme } from "../core/theme"
 import { paletteItems } from "../core/palette"
 import { fileBadge } from "../core/languages"
+import { bindingFor, displayBinding, KEYBINDINGS } from "../core/keymap"
 import { Kbd, toneColor, truncateEnd, truncateMiddle, type Tone } from "./atoms"
 
 const MODE_LABEL: Record<string, string> = {
@@ -99,6 +100,15 @@ export function OverlayHost({
         ) : null}
         {overlay.kind === "help" ? (
           <HelpPanel theme={theme} store={store} width={width} height={height} />
+        ) : null}
+        {overlay.kind === "shortcuts" ? (
+          <ShortcutsPanel theme={theme} state={state} store={store} width={width} height={height} />
+        ) : null}
+        {overlay.kind === "confirm-update" ? (
+          <UpdatePanel theme={theme} overlay={overlay} width={width} />
+        ) : null}
+        {overlay.kind === "run-output" ? (
+          <RunOutputPanel theme={theme} overlay={overlay} width={width} height={height} />
         ) : null}
       </box>
     ) : null
@@ -675,6 +685,122 @@ function HelpPanel({
         <box onMouseDown={() => store.closeOverlay()}>
           <text fg={theme.fgMuted}>close</text>
         </box>
+      </box>
+    </box>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Shortcuts / keybindings editor
+// ---------------------------------------------------------------------------
+
+function ShortcutsPanel({
+  theme,
+  state,
+  store,
+  width,
+  height,
+}: {
+  theme: Theme
+  state: AppState
+  store: TermcodeStore
+  width: number
+  height: number
+}) {
+  const overlay = state.overlay
+  if (overlay.kind !== "shortcuts") return null
+  const panelWidth = Math.max(44, Math.min(width - 6, 92))
+  const panelHeight = Math.max(10, Math.min(height - 4, 24))
+  const visibleRows = Math.max(1, panelHeight - 7)
+  const start = Math.max(0, Math.min(overlay.index - Math.floor(visibleRows / 2), Math.max(0, KEYBINDINGS.length - visibleRows)))
+  const rows = KEYBINDINGS.slice(start, start + visibleRows)
+
+  return (
+    <box width={panelWidth} height={panelHeight} flexDirection="column" border borderStyle="rounded" borderColor={theme.borderStrong} backgroundColor={theme.bgPanel} title=" Shortcuts " titleColor={theme.accent} titleAlignment="left" paddingLeft={1} paddingRight={1} overflow="hidden">
+      <box height={1} flexShrink={0} flexDirection="row" paddingLeft={1}>
+        <text fg={theme.fgFaint}>{overlay.editing ? "Press a new key combo… (Esc cancels)" : "Enter edit   R reset   Esc close"}</text>
+      </box>
+      <box height={1} flexShrink={0} />
+      <box flexGrow={1} flexDirection="column" overflow="hidden">
+        {rows.map((def, i) => {
+          const index = start + i
+          const selected = index === overlay.index
+          const key = displayBinding(bindingFor(state.keymap, def.id))
+          return (
+            <box key={def.id} height={1} flexShrink={0} flexDirection="row" alignItems="center" backgroundColor={selected ? theme.bgActive : undefined} onMouseDown={() => store.openShortcuts(index)}>
+              <text fg={theme.accent}>{selected ? "▏" : " "}</text>
+              <box width={Math.max(16, Math.floor(panelWidth * 0.45))} flexShrink={0}>
+                <text fg={selected ? theme.fg : theme.fgMuted}>{truncateEnd(def.label, Math.max(10, Math.floor(panelWidth * 0.45) - 1))}</text>
+              </box>
+              <box width={16} flexShrink={0}>
+                <text fg={overlay.editing && selected ? theme.orange : theme.accent}>{overlay.editing && selected ? "press keys…" : key}</text>
+              </box>
+              <text fg={theme.fgFaint}>{truncateEnd(def.category, Math.max(4, panelWidth - Math.floor(panelWidth * 0.45) - 22))}</text>
+            </box>
+          )
+        })}
+      </box>
+      {overlay.error ? (
+        <box height={1} flexShrink={0} paddingLeft={1}><text fg={theme.red}>{truncateEnd(overlay.error, panelWidth - 4)}</text></box>
+      ) : (
+        <box height={1} flexShrink={0} paddingLeft={1}><text fg={theme.fgFaint}>Bindings are saved in ~/.config/termcode/session.json</text></box>
+      )}
+    </box>
+  )
+}
+
+function UpdatePanel({
+  theme,
+  overlay,
+  width,
+}: {
+  theme: Theme
+  overlay: { version: string; notes: string; core: boolean }
+  width: number
+}) {
+  const panelWidth = Math.max(44, Math.min(width - 8, 72))
+  return (
+    <box width={panelWidth} height={10} flexDirection="column" border borderStyle="rounded" borderColor={theme.orange} backgroundColor={theme.bgPanel} title=" Update available " titleColor={theme.orange} titleAlignment="left" paddingLeft={2} paddingRight={2} overflow="hidden">
+      <box height={1} />
+      <text fg={theme.fg}>hey there's an update. would you wanna update your termcode to the latest version?</text>
+      <text fg={theme.fgMuted}>{`Version ${overlay.version}${overlay.core ? " (includes core files)" : ""}`}</text>
+      <text fg={theme.fgFaint}>{truncateEnd(overlay.notes, panelWidth - 6)}</text>
+      <box height={1} />
+      <text fg={theme.fgFaint}><span fg={theme.green}>Y/Enter</span><span fg={theme.fgFaint}> update on close   </span><span fg={theme.red}>N/Esc</span><span fg={theme.fgFaint}> not now</span></text>
+      <text fg={theme.fgFaint}>when you close the editor the update will run in the background.</text>
+    </box>
+  )
+}
+
+function RunOutputPanel({
+  theme,
+  overlay,
+  width,
+  height,
+}: {
+  theme: Theme
+  overlay: { title: string; output: string; ok: boolean; code: number | null; durationMs: number }
+  width: number
+  height: number
+}) {
+  const panelWidth = Math.max(40, Math.min(width - 6, 100))
+  const panelHeight = Math.max(8, Math.min(height - 4, 24))
+  const lines = overlay.output.replace(/\r\n/g, "\n").split("\n")
+  const maxLines = Math.max(1, panelHeight - 5)
+  const shown = lines.slice(0, maxLines)
+  return (
+    <box width={panelWidth} height={panelHeight} flexDirection="column" border borderStyle="rounded" borderColor={overlay.ok ? theme.green : theme.red} backgroundColor={theme.bgPanel} title={` ${truncateEnd(overlay.title, panelWidth - 4)} `} titleColor={overlay.ok ? theme.green : theme.red} titleAlignment="left" paddingLeft={1} paddingRight={1} overflow="hidden">
+      <box height={1} flexShrink={0} flexDirection="row">
+        <text fg={overlay.ok ? theme.green : theme.red}>{overlay.ok ? "exit 0" : `exit ${overlay.code ?? "?"}`}</text>
+        <text fg={theme.fgFaint}>{`  ${overlay.durationMs}ms`}</text>
+        <box flexGrow={1} />
+        <text fg={theme.fgFaint}>Esc close   Ctrl+R rerun</text>
+      </box>
+      <box flexGrow={1} flexDirection="column" overflow="hidden">
+        {shown.map((line, i) => (
+          <text key={i} fg={theme.fgMuted}>{truncateEnd(line || " ", panelWidth - 4)}</text>
+        ))}
+        {lines.length > shown.length ? <text fg={theme.fgFaint}>{`… ${lines.length - shown.length} more lines`}</text> : null}
       </box>
     </box>
   )

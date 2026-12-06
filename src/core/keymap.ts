@@ -25,6 +25,7 @@ export const KEYBINDINGS: KeyBindingDef[] = [
   { id: "toggle-sidebar", label: "Toggle sidebar", category: "View", defaultKey: "ctrl+b" },
   { id: "toggle-wrap", label: "Toggle word wrap", category: "View", defaultKey: "alt+z" },
   { id: "toggle-comment", label: "Toggle comment", category: "Edit", defaultKey: "ctrl+/" },
+  { id: "run-file", label: "Run file", category: "File", defaultKey: "ctrl+r" },
   { id: "move-line-up", label: "Move line up", category: "Edit", defaultKey: "alt+up" },
   { id: "move-line-down", label: "Move line down", category: "Edit", defaultKey: "alt+down" },
   { id: "help", label: "Help / shortcuts", category: "Help", defaultKey: "f1" },

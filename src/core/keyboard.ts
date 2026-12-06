@@ -173,6 +173,19 @@ export function handleKey(store: TermcodeStore, key: KeyEvent): void {
     return
   }
 
+  if (overlay.kind === "run-output") {
+    if (name === "escape" || isReturn(key) || name === "q") {
+      key.preventDefault()
+      store.closeOverlay()
+    }
+    if (match("run-file")) {
+      key.preventDefault()
+      store.closeOverlay()
+      void store.runActiveFile()
+    }
+    return
+  }
+
   if (overlay.kind === "find") {
     if (name === "escape") {
       key.preventDefault()
@@ -253,6 +266,11 @@ export function handleKey(store: TermcodeStore, key: KeyEvent): void {
   if (match("toggle-comment")) {
     key.preventDefault()
     store.toggleComment()
+    return
+  }
+  if (match("run-file")) {
+    key.preventDefault()
+    void store.runActiveFile()
     return
   }
   if (match("quit")) {
