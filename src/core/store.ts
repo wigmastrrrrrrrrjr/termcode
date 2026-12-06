@@ -1,6 +1,6 @@
 // Central app state and actions (the brain of termcode).
 import type { TextareaRenderable } from "@opentui/core"
-import { mkdirSync, writeFileSync } from "fs"
+import { existsSync, mkdirSync, writeFileSync } from "fs"
 import { homedir } from "os"
 import { basename, dirname, isAbsolute, join, resolve } from "path"
 import {
@@ -145,10 +145,10 @@ function resolveUserPath(value: string, base: string): string {
   return isAbsolute(expanded) ? resolve(expanded) : resolve(base, expanded)
 }
 
-function uniqueTabName(tabs: Tab[]): string {
+export function uniqueTabName(tabs: Pick<Tab, "name">[], draftsDir: string): string {
   let index = 1
   const names = new Set(tabs.map((tab) => tab.name))
-  while (names.has(`Untitled-${index}`)) index++
+  while (names.has(`Untitled-${index}`) || existsSync(join(draftsDir, `Untitled-${index}.txt`))) index++
   return `Untitled-${index}`
 }
 
@@ -158,6 +158,7 @@ export class TermcodeStore {
   onQuit: (() => void) | null = null
 
   private listeners = new Set<() => void>()
+  private saveQueues = new Map<number, Promise<void>>()
   private nextTabId = 1
   private toastId = 0
   private toastTimer: ReturnType<typeof setTimeout> | null = null
@@ -706,9 +707,9 @@ export class TermcodeStore {
   }
 
   newTab(): void {
-    const name = uniqueTabName(this.state.tabs)
     const drafts = join(homedir(), ".termcode", "drafts")
     try { mkdirSync(drafts, { recursive: true }) } catch {}
+    const name = uniqueTabName(this.state.tabs, drafts)
     const draftPath = join(drafts, `${name}.txt`)
     const tab: Tab = {
       id: this.nextTabId++,
@@ -804,6 +805,17 @@ export class TermcodeStore {
 
   private autoSaveTimer: ReturnType<typeof setTimeout> | null = null
 
+  private async writeTabFile(tabId: number, path: string, text: string, eol: "\n" | "\r\n"): Promise<void> {
+    const previousSave = this.saveQueues.get(tabId) ?? Promise.resolve()
+    const save = previousSave.catch(() => {}).then(() => writeTextFile(path, text, eol))
+    this.saveQueues.set(tabId, save)
+    try {
+      await save
+    } finally {
+      if (this.saveQueues.get(tabId) === save) this.saveQueues.delete(tabId)
+    }
+  }
+
   private scheduleAutoSave(tabId: number): void {
     const cfg = readConfig()
     if (cfg.autoSave === false) return
@@ -891,6 +903,10 @@ export class TermcodeStore {
     if (tab.dirty) {
       const saved = await this.writeTab({ ...tab }, { silent: true })
       if (!saved) return
+      if (this.state.tabs.some((item) => item.id === tab.id && item.dirty)) {
+        this.toast("File changed while saving. Save it again before running.", "error")
+        return
+      }
     }
 
     const planned = planRun(tab.path, tab.language.id)
@@ -942,13 +958,16 @@ export class TermcodeStore {
       this.toast("Large-file mode is windowed/read-only for now.", "error")
       return false
     }
+    const path = tab.path
     try {
-      await writeTextFile(tab.path, tab.text, tab.eol)
+      await this.writeTabFile(tab.id, path, tab.text, tab.eol)
       // Draft autosaves keep the tab untitled; real files are remembered in session.
-      const session = tab.untitled ? this.state.session : rememberFile(this.state.session, tab.path)
+      const session = tab.untitled ? this.state.session : rememberFile(this.state.session, path)
       this.set({
         tabs: this.state.tabs.map((item) =>
-          item.id === tab.id ? { ...item, savedText: item.text, dirty: false } : item,
+          item.id === tab.id
+            ? { ...item, savedText: tab.text, dirty: item.text !== tab.text }
+            : item,
         ),
         session,
       })
@@ -992,8 +1011,9 @@ export class TermcodeStore {
       return
     }
 
+    const text = tab.text
     try {
-      await writeTextFile(target, tab.text, tab.eol)
+      await this.writeTabFile(tabId, target, text, tab.eol)
     } catch (error) {
       this.setOverlay({ kind: "save-as", value, error: errorText(error), tabId, intent })
       return
@@ -1023,8 +1043,8 @@ export class TermcodeStore {
               name: basename(target),
               rel,
               language,
-              savedText: item.text,
-              dirty: false,
+              savedText: text,
+              dirty: item.text !== text,
               untitled: false,
             }
           : item,
@@ -1037,7 +1057,9 @@ export class TermcodeStore {
     this.toast(`Saved ${rel}`, "ok")
     if (workspace) await this.refreshDirectory(dirname(target))
     if (intent === "close") {
-      this.removeTab(tabId)
+      const savedTab = this.state.tabs.find((item) => item.id === tabId)
+      if (savedTab && !savedTab.dirty) this.removeTab(tabId)
+      else this.toast("File changed while saving. Save it again before closing.", "error")
     } else if (intent === "quit") {
       await this.saveAllAndQuit()
     } else {
@@ -1437,7 +1459,11 @@ export class TermcodeStore {
       this.syncActive()
       const fresh = this.state.tabs.find((item) => item.id === tab.id) ?? tab
       const ok = await this.writeTab(fresh)
-      if (ok) this.removeTab(fresh.id)
+      if (ok) {
+        const savedTab = this.state.tabs.find((item) => item.id === fresh.id)
+        if (savedTab && !savedTab.dirty) this.removeTab(fresh.id)
+        else this.toast("File changed while saving. Save it again before closing.", "error")
+      }
     })()
   }
 
@@ -1463,6 +1489,11 @@ export class TermcodeStore {
     for (const tab of dirty) {
       const ok = await this.writeTab(tab)
       if (!ok) return
+    }
+    this.syncActive()
+    if (this.state.tabs.some((tab) => tab.dirty)) {
+      this.toast("Files changed while saving. Save again before quitting.", "error")
+      return
     }
     this.quit()
   }

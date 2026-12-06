@@ -1,6 +1,6 @@
 {
   "name": "termcode",
-  "version": "1.0.0-dev.1",
+  "version": "1.0.0-dev.2",
   "description": "termcode - a tiny terminal code editor (developer v1)",
   "type": "module",
   "private": true,

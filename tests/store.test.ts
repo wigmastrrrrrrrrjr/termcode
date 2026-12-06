@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "os"
 import { join } from "path"
 import { paletteItems } from "../src/core/palette"
-import { TermcodeStore } from "../src/core/store"
+import { TermcodeStore, uniqueTabName } from "../src/core/store"
 import { loadSession, type SessionData } from "../src/core/fs"
 
 let root: string
@@ -74,12 +74,36 @@ describe("TermcodeStore", () => {
 
   test("creates uniquely named untitled tabs and closes them", () => {
     const store = new TermcodeStore()
-    store.newTab()
-    store.newTab()
-    expect(store.state.tabs.map((tab) => tab.name)).toEqual(["Untitled-1", "Untitled-2"])
-    const last = store.state.tabs[1]!
-    store.closeTab(last.id)
-    expect(store.state.tabs.map((tab) => tab.name)).toEqual(["Untitled-1"])
+    const draftPaths: string[] = []
+    try {
+      store.newTab()
+      store.newTab()
+      expect(new Set(store.state.tabs.map((tab) => tab.name)).size).toBe(2)
+      draftPaths.push(
+        ...store.state.tabs.map((tab) => tab.path).filter((value): value is string => value !== null),
+      )
+      const firstName = store.state.tabs[0]!.name
+      const last = store.state.tabs[1]!
+      store.closeTab(last.id)
+      expect(store.state.tabs.map((tab) => tab.name)).toEqual([firstName])
+    } finally {
+      for (const path of draftPaths) rmSync(path, { force: true })
+    }
+  })
+
+  test("does not overwrite a draft left from an earlier session", () => {
+    const drafts = join(root, "drafts")
+    mkdirSync(drafts, { recursive: true })
+    const existing = join(drafts, "Untitled-1.txt")
+    writeFileSync(existing, "keep this draft\n")
+
+    try {
+      expect(uniqueTabName([], drafts)).toBe("Untitled-2")
+      expect(uniqueTabName([{ name: "Untitled-2" }], drafts)).toBe("Untitled-3")
+      expect(readFileSync(existing, "utf8")).toBe("keep this draft\n")
+    } finally {
+      rmSync(drafts, { recursive: true, force: true })
+    }
   })
 
   test("asks before closing a dirty tab", async () => {
@@ -132,5 +156,31 @@ describe("TermcodeStore", () => {
     const session = JSON.parse(readFileSync(file, "utf8")) as SessionData
     expect(session.recentWorkspaces[0]!.path).toBe(root)
     expect(loadSession().recentWorkspaces[0]!.path).toBe(root)
+  })
+
+  test("does not quit or mark newer edits saved when a save is in flight", async () => {
+    const path = join(root, "save-race.txt")
+    writeFileSync(path, "initial\n")
+    const store = new TermcodeStore()
+    await store.openFile(path)
+    const tab = store.activeTab!
+
+    store.state.tabs = store.state.tabs.map((item) =>
+      item.id === tab.id ? { ...item, text: "saved snapshot\n", dirty: true } : item,
+    )
+    const saving = store.saveAllAndQuit()
+    store.state.tabs = store.state.tabs.map((item) =>
+      item.id === tab.id ? { ...item, text: "newer edit\n", dirty: true } : item,
+    )
+
+    await saving
+
+    expect(readFileSync(path, "utf8")).toBe("saved snapshot\n")
+    expect(store.state.tabs.find((item) => item.id === tab.id)).toMatchObject({
+      savedText: "saved snapshot\n",
+      text: "newer edit\n",
+      dirty: true,
+    })
+    expect(store.state.quitting).toBe(false)
   })
 })

@@ -90,22 +90,30 @@ export function planRun(filePath: string, languageId: string | null): { plan: Ru
       return { cmd: [exe, filePath], label: "lua" }
     },
     rust: () => {
-      const exe = pick(["cargo"])
-      if (!exe) return { missing: "cargo" }
-      // single-file rust isn't `cargo run` usually; fall back to rustc if present
       const rustc = pick(["rustc"])
-      if (rustc) return { cmd: ["sh", "-c", `rustc ${JSON.stringify(filePath)} -o /tmp/termcode-rust-out && /tmp/termcode-rust-out`], label: "rustc" }
+      if (rustc) {
+        return {
+          cmd: ["sh", "-c", 'rustc "$1" -o "$2" && "$2"', "termcode", filePath, "/tmp/termcode-rust-out"],
+          label: "rustc",
+        }
+      }
       return { missing: "rustc" }
     },
     c: () => {
       const cc = pick(["cc", "gcc", "clang"])
       if (!cc) return { missing: "cc/gcc/clang" }
-      return { cmd: ["sh", "-c", `${cc} ${JSON.stringify(filePath)} -o /tmp/termcode-c-out && /tmp/termcode-c-out`], label: cc }
+      return {
+        cmd: ["sh", "-c", '"$1" "$2" -o "$3" && "$3"', "termcode", cc, filePath, "/tmp/termcode-c-out"],
+        label: cc,
+      }
     },
     cpp: () => {
       const cc = pick(["c++", "g++", "clang++"])
       if (!cc) return { missing: "c++/g++/clang++" }
-      return { cmd: ["sh", "-c", `${cc} ${JSON.stringify(filePath)} -o /tmp/termcode-cpp-out && /tmp/termcode-cpp-out`], label: cc }
+      return {
+        cmd: ["sh", "-c", '"$1" "$2" -o "$3" && "$3"', "termcode", cc, filePath, "/tmp/termcode-cpp-out"],
+        label: cc,
+      }
     },
   }
 

@@ -1,5 +1,5 @@
 // Theme loader: reads CSS theme files into UI colors.
-import { readFileSync, readdirSync } from "fs"
+import { existsSync, readFileSync, readdirSync } from "fs"
 import { join } from "path"
 
 /**
@@ -69,7 +69,7 @@ export interface Theme {
   syn: SyntaxColors
 }
 
-const THEME_DIR = join(import.meta.dir, "..", "themes")
+const THEME_DIR = join(import.meta.dir, "..", "..", "themes")
 const cache = new Map<string, Theme>()
 
 export const THEME_IDS = ["midnight", "ember", "paper"] as const
@@ -156,7 +156,11 @@ const base: Record<string, string> = {
 }
 
 export function loadTheme(id: string): Theme {
-  const known = (THEME_IDS as readonly string[]).includes(id) ? id : "midnight"
+  const known =
+    (THEME_IDS as readonly string[]).includes(id) ||
+    (/^[a-zA-Z0-9_-]+$/.test(id) && existsSync(join(THEME_DIR, `${id}.css`)))
+      ? id
+      : "midnight"
   const hit = cache.get(known)
   if (hit) return hit
 
@@ -222,16 +226,18 @@ export function loadTheme(id: string): Theme {
 }
 
 /** Discover any extra CSS themes a user drops into themes/. */
-export function availableThemes(): ThemeId[] {
+export function availableThemes(): string[] {
   const ids = new Set<string>(THEME_IDS)
   try {
     for (const file of readdirSync(THEME_DIR)) {
-      if (file.endsWith(".css")) ids.add(file.slice(0, -4))
+      if (!file.endsWith(".css")) continue
+      const id = file.slice(0, -4)
+      if (/^[a-zA-Z0-9_-]+$/.test(id) && !id.startsWith("_")) ids.add(id)
     }
   } catch {
     // Keep the built-ins.
   }
-  return [...ids].filter((id) => !id.startsWith("_")) as ThemeId[]
+  return [...ids]
 }
 
 /** Build a TextMate/Shiki theme from the CSS syntax tokens. */

@@ -55,15 +55,51 @@ export function getUpdateServer(): string {
   return process.env.TERMCODE_UPDATE_SERVER || readConfig().updateServer || DEFAULT_SERVER
 }
 
-function isNewerVersion(latest: string, current: string): boolean {
-  const a = latest.replace(/^v/, "").split(".").map((n) => Number.parseInt(n, 10) || 0)
-  const b = current.replace(/^v/, "").split(".").map((n) => Number.parseInt(n, 10) || 0)
-  const len = Math.max(a.length, b.length)
-  for (let i = 0; i < len; i++) {
-    const left = a[i] ?? 0
-    const right = b[i] ?? 0
+interface ParsedVersion {
+  core: number[]
+  prerelease: Array<number | string> | null
+}
+
+function parseVersion(value: string): ParsedVersion | null {
+  const normalized = value.replace(/^v/, "").split("+", 1)[0]!
+  const separator = normalized.indexOf("-")
+  const coreText = separator < 0 ? normalized : normalized.slice(0, separator)
+  const core = coreText.split(".").map((part) => (/^\d+$/.test(part) ? Number(part) : NaN))
+  if (core.length !== 3 || core.some((part) => !Number.isSafeInteger(part))) return null
+
+  if (separator < 0) return { core, prerelease: null }
+  const identifiers = normalized.slice(separator + 1).split(".")
+  if (identifiers.length === 0 || identifiers.some((part) => !/^[0-9A-Za-z-]+$/.test(part))) return null
+  const prerelease = identifiers.map((part) =>
+    /^\d+$/.test(part) ? Number(part) : part,
+  )
+  if (prerelease.some((part) => typeof part === "number" && !Number.isSafeInteger(part))) return null
+  return { core, prerelease }
+}
+
+export function isNewerVersion(latest: string, current: string): boolean {
+  const a = parseVersion(latest)
+  const b = parseVersion(current)
+  if (!a || !b) return false
+  for (let i = 0; i < 3; i++) {
+    const left = a.core[i]!
+    const right = b.core[i]!
     if (left > right) return true
     if (left < right) return false
+  }
+
+  if (a.prerelease === null || b.prerelease === null) {
+    return a.prerelease === null && b.prerelease !== null
+  }
+  for (let i = 0; i < Math.max(a.prerelease.length, b.prerelease.length); i++) {
+    const left = a.prerelease[i]
+    const right = b.prerelease[i]
+    if (left === undefined) return false
+    if (right === undefined) return true
+    if (left === right) continue
+    if (typeof left === "number" && typeof right === "string") return false
+    if (typeof left === "string" && typeof right === "number") return true
+    return left > right
   }
   return false
 }
