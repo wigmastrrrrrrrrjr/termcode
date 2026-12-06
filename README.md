@@ -116,4 +116,4 @@ There is also a private `tcode-dev` command for the maintainer workflow. It is n
 - Plugin/theme marketplace ideas
 - LSP / diagnostics (maybe, carefully)
 
-Made to be small, hackable, and a little bit charming.
+Made to be small, hackable, and kewl 
